@@ -1,0 +1,6 @@
+{
+  "name": "ClipVault",
+  "description": "X・YouTube・LINEなどの動画やファイルを共有から安全に保存・再生し、同じデザインのWeb版でも楽しめるメディアボールト",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

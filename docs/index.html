@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClipVault Web</title>
+<style>
+  :root {
+    --bg: #0B0F17;
+    --surface: #111827;
+    --card: #182235;
+    --card-elev: #1F2B42;
+    --border: #28354D;
+    --cyan: #22D3EE;
+    --emerald: #10B981;
+    --amber: #F59E0B;
+    --coral: #FB7185;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    background: radial-gradient(circle at top right, rgba(34,211,238,0.12), transparent 36%),
+                radial-gradient(circle at bottom left, rgba(16,185,129,0.08), transparent 40%),
+                var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+  .shell {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+  .sidebar {
+    width: 240px;
+    background: rgba(17, 24, 39, 0.9);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 10px 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--cyan), var(--emerald));
+    color: var(--bg);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: 0.18s ease;
+  }
+  .nav-btn.active {
+    background: var(--card-elev);
+    color: var(--cyan);
+    border-color: rgba(34,211,238,0.28);
+  }
+  .nav-btn:hover { background: var(--card); color: var(--text); }
+  .main {
+    flex: 1;
+    padding: 24px;
+    padding-bottom: 92px;
+    overflow-y: auto;
+  }
+  .hero {
+    background: linear-gradient(135deg, rgba(34,211,238,0.16), rgba(16,185,129,0.10)), var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 22px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(34,211,238,0.14);
+    color: var(--cyan);
+    border: 1px solid rgba(34,211,238,0.25);
+  }
+  .pill.emerald { background: rgba(16,185,129,0.14); color: var(--emerald); border-color: rgba(16,185,129,0.28); }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .media-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .media-card:hover { transform: translateY(-2px); border-color: rgba(34,211,238,0.45); }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .space-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  input[type="text"], input[type="url"] {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+  }
+  input:focus { border-color: var(--cyan); }
+  .btn {
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: none;
+    background: var(--cyan);
+    color: var(--bg);
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+  .btn.secondary {
+    background: var(--card-elev);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn.danger {
+    background: rgba(251,113,133,0.16);
+    color: var(--coral);
+    border: 1px solid rgba(251,113,133,0.3);
+  }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .chip {
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip.active { background: rgba(34,211,238,0.16); color: var(--cyan); border-color: var(--cyan); }
+  .player-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(11,15,23,0.9);
+    display: none;
+    place-items: center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .player-modal.open { display: grid; }
+  .player-box {
+    width: 100%;
+    max-width: 780px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 20px;
+  }
+  video, audio { width: 100%; border-radius: 12px; background: #000; margin-top: 12px; }
+  .dropzone {
+    display: block;
+    border: 2px dashed var(--border);
+    border-radius: 18px;
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+    cursor: pointer;
+    margin-top: 12px;
+  }
+  .dropzone:hover { border-color: var(--cyan); color: var(--text); }
+  .bottom-nav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(17,24,39,0.96);
+    border-top: 1px solid var(--border);
+    padding: 8px 12px;
+    justify-content: space-around;
+    z-index: 30;
+  }
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .bottom-nav { display: flex; }
+    .main { padding: 16px; padding-bottom: 84px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-badge">CV</div>
+      <div>
+        <div style="font-weight:800;font-size:17px;">ClipVault</div>
+        <div style="font-size:11px;color:var(--muted);">Web Edition</div>
+      </div>
+    </div>
+    <button class="nav-btn active" onclick="switchTab('vault', this)">ボールト一覧</button>
+    <button class="nav-btn" onclick="switchTab('ingest', this)">取得・URL</button>
+    <button class="nav-btn" onclick="switchTab('settings', this)">設定・保護</button>
+  </aside>
+
+  <main class="main">
+    <div class="hero">
+      <div>
+        <div class="pill">Obsidian Studio Vault</div>
+        <h1 style="font-size:24px;margin-top:8px;">ClipVault Web版</h1>
+        <p style="font-size:13px;color:var(--muted);margin-top:4px;">Android版と同じデザインで動画・音声・ファイル・リンクを再生・管理</p>
+      </div>
+      <a class="btn secondary" href="https://ghtool.gitlab.io/dlp/" target="_blank" rel="noopener noreferrer">YouTube 外部ツールを開く</a>
+    </div>
+
+    <section id="tab-vault">
+      <div class="row" style="margin-bottom:12px;">
+        <input type="text" id="searchInput" placeholder="タイトル・URL・プラットフォームで検索..." oninput="renderItems()">
+      </div>
+      <div class="chips" id="filterChips">
+        <button class="chip active" onclick="setFilter('ALL', this)">すべて</button>
+        <button class="chip" onclick="setFilter('VIDEO', this)">動画</button>
+        <button class="chip" onclick="setFilter('AUDIO', this)">音声</button>
+        <button class="chip" onclick="setFilter('IMAGE', this)">画像</button>
+        <button class="chip" onclick="setFilter('DOCUMENT', this)">ファイル</button>
+        <button class="chip" onclick="setFilter('BOOKMARK', this)">ブックマーク</button>
+      </div>
+      <div class="grid" id="itemsGrid"></div>
+    </section>
+
+    <section id="tab-ingest" style="display:none;">
+      <div class="card">
+        <h2 style="font-size:18px;margin-bottom:8px;">X・LINE・直リンクを追加</h2>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">トラッキングパラメータ除去とURL安全性検証を自動実行してから保存します。YouTubeは外部ツールボタンから開けます。</p>
+        <div class="row">
+          <input type="url" id="urlInput" placeholder="https://x.com/... または .mp4 URL">
+          <button class="btn" onclick="submitUrl()">検証して追加</button>
+          <a class="btn secondary" href="https://ghtool.gitlab.io/dlp/" target="_blank" rel="noopener noreferrer">YouTube (外部ツール)</a>
+        </div>
+        <div id="ingestMsg" style="margin-top:10px;font-size:13px;color:var(--cyan);"></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:16px;">ローカルファイル読み込み</h3>
+        <label class="dropzone" for="localFileInput">
+          クリックまたはドラッグ＆ドロップで動画・音声・画像・PDFをWeb版プレーヤーで再生
+          <input type="file" id="localFileInput" multiple style="display:none;" onchange="handleLocalFiles(this.files)">
+        </label>
+      </div>
+    </section>
+
+    <section id="tab-settings" style="display:none;">
+      <div class="card">
+        <h2 style="font-size:18px;margin-bottom:10px;">Web版 セキュリティ保護状態</h2>
+        <div class="row" style="margin-bottom:10px;">
+          <span class="pill emerald">SSRF / 危険スキーム遮断</span>
+          <span class="pill emerald">トラッキング除去 (utm/si/fbclid)</span>
+          <span class="pill">XSSエスケープ強制</span>
+        </div>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6;">
+          • JavaScript/Data/File URIおよびローカルIP宛URLは自動的にブロックされます。<br>
+          • すべての動的テキストはDOMのtextContentとして安全に描画されます。
+        </p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('vault', this)">ボールト</button>
+  <button class="nav-btn" onclick="switchTab('ingest', this)">取得・URL</button>
+  <button class="nav-btn" onclick="switchTab('settings', this)">設定</button>
+</nav>
+
+<div class="player-modal" id="playerModal">
+  <div class="player-box">
+    <div class="space-between">
+      <h3 id="playerTitle" style="font-size:17px;">再生中</h3>
+      <button class="btn secondary" onclick="closePlayer()">閉じる</button>
+    </div>
+    <div id="playerBody"></div>
+    <div class="row" style="margin-top:12px;">
+      <button class="btn secondary" onclick="setPlaybackRate(1)">1.0x</button>
+      <button class="btn secondary" onclick="setPlaybackRate(1.25)">1.25x</button>
+      <button class="btn secondary" onclick="setPlaybackRate(1.5)">1.5x</button>
+      <button class="btn secondary" onclick="setPlaybackRate(2)">2.0x</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let items = [];
+  let activeFilter = 'ALL';
+  let activeMediaEl = null;
+
+  function loadItems() {
+    try {
+      items = JSON.parse(localStorage.getItem('clipvault_web_items') || '[]');
+    } catch { items = []; }
+    renderItems();
+  }
+
+  function saveItems() {
+    localStorage.setItem('clipvault_web_items', JSON.stringify(items.filter(i => !i.objectUrl)));
+  }
+
+  function sanitizeUrl(raw) {
+    try {
+      const u = new URL(raw.trim());
+      if (u.protocol !== 'https:') return null;
+      const host = u.hostname.toLowerCase();
+      if (host === 'localhost' || host.startsWith('127.') || host.startsWith('192.168.') || host.startsWith('10.')) return null;
+      ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','fbclid','gclid','si','igsh'].forEach(p => u.searchParams.delete(p));
+      return u.toString();
+    } catch { return null; }
+  }
+
+  function submitUrl() {
+    const input = document.getElementById('urlInput');
+    const msg = document.getElementById('ingestMsg');
+    const clean = sanitizeUrl(input.value.trim());
+    if (!clean) {
+      msg.style.color = 'var(--coral)';
+      msg.textContent = '安全でないURLまたはHTTPS以外のURLのためブロックされました';
+      return;
+    }
+    const isYt = clean.includes('youtube.com') || clean.includes('youtu.be');
+    const isX = clean.includes('x.com') || clean.includes('twitter.com');
+    const isMp4 = /\.(mp4|webm|mov)(\?|$)/i.test(clean);
+    items.unshift({
+      id: Date.now(),
+      title: clean,
+      cleanUrl: clean,
+      platform: isYt ? 'YOUTUBE' : isX ? 'X_TWITTER' : isMp4 ? 'DIRECT_MEDIA' : 'WEB_LINK',
+      mediaKind: isMp4 ? 'VIDEO' : 'BOOKMARK',
+      fileSizeBytes: 0
+    });
+    saveItems();
+    input.value = '';
+    msg.style.color = 'var(--emerald)';
+    msg.textContent = 'ブラウザに保存しました';
+    renderItems();
+  }
+
+  function handleLocalFiles(fileList) {
+    for (const f of fileList) {
+      const url = URL.createObjectURL(f);
+      const kind = f.type.startsWith('video/') ? 'VIDEO' : f.type.startsWith('audio/') ? 'AUDIO' : f.type.startsWith('image/') ? 'IMAGE' : 'DOCUMENT';
+      items.unshift({
+        id: Date.now() + Math.random(),
+        title: f.name,
+        cleanUrl: url,
+        objectUrl: url,
+        platform: 'LOCAL_SHARE',
+        mediaKind: kind,
+        fileSizeBytes: f.size
+      });
+    }
+    switchTab('vault');
+    renderItems();
+  }
+
+  function setFilter(kind, btn) {
+    activeFilter = kind;
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderItems();
+  }
+
+  function switchTab(name, btn) {
+    ['vault','ingest','settings'].forEach(t => {
+      document.getElementById('tab-' + t).style.display = (t === name) ? 'block' : 'none';
+    });
+    if (btn) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  }
+
+  function deleteItem(id) {
+    items = items.filter(i => i.id !== id);
+    saveItems();
+    renderItems();
+  }
+
+  function renderItems() {
+    const q = (document.getElementById('searchInput').value || '').toLowerCase();
+    const grid = document.getElementById('itemsGrid');
+    grid.innerHTML = '';
+    const filtered = items.filter(it => {
+      const matchKind = activeFilter === 'ALL' || it.mediaKind === activeFilter;
+      const matchQuery = !q || (it.title || '').toLowerCase().includes(q) || (it.cleanUrl || '').toLowerCase().includes(q);
+      return matchKind && matchQuery;
+    });
+    if (filtered.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'card';
+      empty.textContent = '表示できるアイテムがありません。「取得・URL」から追加してください。';
+      grid.appendChild(empty);
+      return;
+    }
+    for (const item of filtered) {
+      const card = document.createElement('div');
+      card.className = 'media-card';
+
+      const top = document.createElement('div');
+      top.className = 'space-between';
+      const badge = document.createElement('span');
+      badge.className = 'pill';
+      badge.textContent = item.platform || 'CLIP';
+      const kindSpan = document.createElement('span');
+      kindSpan.className = 'mono';
+      kindSpan.style.fontSize = '11px';
+      kindSpan.style.color = 'var(--muted)';
+      kindSpan.textContent = item.mediaKind + (item.fileSizeBytes ? ' • ' + Math.round(item.fileSizeBytes/1024) + ' KB' : '');
+      top.append(badge, kindSpan);
+
+      const title = document.createElement('div');
+      title.style.fontWeight = '700';
+      title.style.fontSize = '15px';
+      title.textContent = item.title || '無題';
+
+      const urlText = document.createElement('div');
+      urlText.className = 'mono';
+      urlText.style.fontSize = '11px';
+      urlText.style.color = 'var(--muted)';
+      urlText.style.wordBreak = 'break-all';
+      urlText.textContent = item.cleanUrl || '';
+
+      const actions = document.createElement('div');
+      actions.className = 'row';
+      if (item.platform === 'YOUTUBE') {
+        const ytBtn = document.createElement('a');
+        ytBtn.className = 'btn';
+        ytBtn.href = 'https://ghtool.gitlab.io/dlp/';
+        ytBtn.target = '_blank';
+        ytBtn.rel = 'noopener noreferrer';
+        ytBtn.textContent = 'YouTubeツールを開く';
+        actions.appendChild(ytBtn);
+      } else {
+        const playBtn = document.createElement('button');
+        playBtn.className = 'btn';
+        playBtn.textContent = item.mediaKind === 'BOOKMARK' ? '開く' : '再生 / 表示';
+        playBtn.onclick = () => openPlayer(item);
+        actions.appendChild(playBtn);
+      }
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn danger';
+      delBtn.textContent = '削除';
+      delBtn.onclick = () => deleteItem(item.id);
+      actions.appendChild(delBtn);
+
+      card.append(top, title, urlText, actions);
+      grid.appendChild(card);
+    }
+  }
+
+  function openPlayer(item) {
+    const modal = document.getElementById('playerModal');
+    const body = document.getElementById('playerBody');
+    document.getElementById('playerTitle').textContent = item.title || 'メディア';
+    body.innerHTML = '';
+    activeMediaEl = null;
+
+    if (item.mediaKind === 'VIDEO') {
+      const v = document.createElement('video');
+      v.controls = true;
+      v.autoplay = true;
+      v.src = item.cleanUrl;
+      activeMediaEl = v;
+      body.appendChild(v);
+    } else if (item.mediaKind === 'AUDIO') {
+      const a = document.createElement('audio');
+      a.controls = true;
+      a.autoplay = true;
+      a.src = item.cleanUrl;
+      activeMediaEl = a;
+      body.appendChild(a);
+    } else if (item.mediaKind === 'IMAGE') {
+      const img = document.createElement('img');
+      img.src = item.cleanUrl;
+      img.style.maxWidth = '100%';
+      img.style.maxHeight = '60vh';
+      img.style.borderRadius = '12px';
+      img.style.marginTop = '12px';
+      body.appendChild(img);
+    } else {
+      const link = document.createElement('a');
+      link.href = item.cleanUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.className = 'btn';
+      link.style.marginTop = '14px';
+      link.textContent = '新しいタブで開く';
+      body.appendChild(link);
+    }
+    modal.classList.add('open');
+  }
+
+  function setPlaybackRate(rate) {
+    if (activeMediaEl) activeMediaEl.playbackRate = rate;
+  }
+
+  function closePlayer() {
+    if (activeMediaEl) activeMediaEl.pause();
+    document.getElementById('playerBody').innerHTML = '';
+    document.getElementById('playerModal').classList.remove('open');
+  }
+
+  loadItems();
+</script>
+</body>
+</html>

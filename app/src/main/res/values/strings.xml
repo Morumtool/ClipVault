@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">ClipVault</string>
+    <string name="share_shortcut_save_short">再生・端末保存</string>
+    <string name="share_shortcut_save_long">ClipVault で再生して端末へ保存</string>
+    <string name="share_receiver_title">ClipVault で再生・保存</string>
+</resources>
